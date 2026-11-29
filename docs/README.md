@@ -11,6 +11,7 @@ Index de la documentation du projet. Numéroter les fichiers pour garder un ordr
 | [Quota GitHub Actions et déploiement à la main](quota-github-actions.md) | Limites de minutes, règles pour économiser, que faire quand Actions est bloqué | Avant d'ajouter un workflow, ou quand Actions ne démarre plus |
 | [FileZilla (FTP, SFTP)](ftp-sftp-filezilla.md) | Configurer FileZilla pour OVH et Ionos, envoyer un site à la main, pièges | Pour toute manipulation sur un serveur OVH ou un envoi manuel |
 | [Maintenance des dépendances](maintenance-dependances.md) | Routine Dependabot, majeures écartées, effet d'un merge par dépôt | Quand Dependabot a ouvert ses PR (une fois par mois) |
+| [Plans de chantier](plans/) | Plans des gros chantiers (`AAAA-MM-JJ-sujet.md`), cochés au fil de l'exécution | Avant de reprendre un chantier en cours |
 | [Exemples de workflows](exemples-workflows/) | Workflows GitHub Actions prêts à copier | Au moment de brancher le déploiement |
 
 ## Journal du projet

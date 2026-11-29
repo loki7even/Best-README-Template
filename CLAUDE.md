@@ -41,7 +41,9 @@ npm run build    # à faire passer avant chaque PR (la CI lance lint + build)
 
 ## Erreurs et économie de contexte
 
-- Avant de déboguer, lire [docs/erreurs-connues.md](docs/erreurs-connues.md). Dès qu'une erreur est corrigée, y ajouter une ligne (symptôme, cause, correctif) dans le même commit ; si elle peut toucher d'autres projets, la signaler pour [docs/lecons-projets.md](docs/lecons-projets.md).
+- Avant de déboguer, lire [docs/erreurs-connues.md](docs/erreurs-connues.md) (skill `debogage-methodique` : cause avant correctif, stop après trois échecs). Dès qu'une erreur est corrigée, y ajouter une ligne (symptôme, cause, correctif) dans le même commit ; si elle peut toucher d'autres projets, la signaler pour [docs/lecons-projets.md](docs/lecons-projets.md).
+- Avant de dire « fini » ou d'ouvrir une PR : skill `verification-avant-livraison` (lint et build lancés en local, résultat cité).
+- Gros chantier (plusieurs fichiers ou sessions) : skill `plan-de-chantier`, plan versionné dans [docs/plans/](docs/plans/).
 - Ce fichier reste court (moins de 150 lignes) : le détail va dans `docs/`, avec un lien ici.
 - Une tâche par session (ou `/clear` entre deux tâches). Pour une recherche dans tout le dépôt, passer par le sous-agent Explore plutôt que lire les fichiers un par un.
 
