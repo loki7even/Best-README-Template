@@ -1,6 +1,6 @@
 # Leçons des projets
 
-Mis à jour le 18 novembre 2026
+Mis à jour le 10 décembre 2026
 
 Ce que les projets de Lounes ont appris à leurs dépens, rassemblé ici pour ne pas le réapprendre. Chaque ligne cite le dépôt où le détail se trouve. Les erreurs propres à un seul projet vont dans son `docs/erreurs-connues.md` ; celles qui peuvent toucher d'autres projets remontent ici. Ajouter une ligne à chaque piège nouveau, et la règle correspondante dans le modèle (`CLAUDE.md`, workflows ou checklist de `TEMPLATE.md`).
 
@@ -57,3 +57,12 @@ Ce que les projets de Lounes ont appris à leurs dépens, rassemblé ici pour ne
 | Leçon | Règle retenue | Source |
 | --- | --- | --- |
 | Stripe n'accepte pas toutes les entreprises (exemple : Polynésie française) | Vérifier le pays du client avant de choisir le prestataire ; paiement derrière une interface (`PaymentProvider`) pour pouvoir changer | pharmahub |
+
+## Outils Claude
+
+| Leçon | Règle retenue | Source |
+| --- | --- | --- |
+| Anthropic retire d'anciens modèles de l'API (Sonnet 4.5 le 30 novembre 2026) : un nom de modèle écrit en dur fait échouer l'appli sans prévenir | Nom du modèle dans une seule constante ; `/claude-api harness-audit` après chaque annonce de retrait | Veille du 9 décembre 2026 |
+| Depuis Claude Code 2.1.334, l'auto-compactage se déclenche vers 400K tokens au lieu de 1M | Garder le réglage par défaut (moins cher) ; `/autocompact 1M` seulement pour une très longue session où le détail compte | Changelog Claude Code |
+| Code Mode (expérimental) économise environ 17 % du coût réel, mais seulement dans le terminal, et il coupe Claude in Chrome | À essayer sur une longue session locale, pas en session cloud | Veille du 9 décembre 2026 |
+| `/ship` et `/steward` relancent les checks en échec pendant qu'ils surveillent une PR, donc consomment des minutes Actions | Consignes dans `.claude/skills/steward/SKILL.md` : lint et build en local avant chaque push, une seule relance | Modèle Best-README-Template |
