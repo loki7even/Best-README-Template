@@ -5,6 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Ajouté (10 décembre 2026, nouveautés Claude Code)
+- `REVIEW.md` : règles de relecture lues par `/code-review` et `/ship` (secrets, clés serveur côté client, RLS, workflows qui publient, pages publiques non demandées).
+- `.claude/skills/` : dossier des skills propres au projet, chargées aussi en session cloud ; skill `steward` pour `/ship` et `/steward` (économie de minutes Actions, jamais de déploiement).
+- `docs/lecons-projets.md` : section « Outils Claude » (modèles retirés de l'API, auto-compactage, Code Mode).
+
 ### Ajouté (19 novembre 2026, économie de tokens)
 - `docs/erreurs-connues.md` : registre des erreurs du projet (symptôme, cause, correctif), lu avant tout débogage et complété dès qu'une erreur est corrigée.
 - Section « Erreurs et économie de contexte » dans `CLAUDE.md` : registre, `CLAUDE.md` sous 150 lignes, une tâche par session, sous-agent Explore pour les recherches larges.
