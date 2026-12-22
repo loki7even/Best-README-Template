@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Ajouté (22 décembre 2026, veille outils)
+- `docs/outils-audit.md` : plugins à activer selon la stack (site, Next.js, Expo) et audits ponctuels (session-report, modern-web-guidance, skills Vercel, Trail of Bits, claude-security), avec les outils écartés.
+- `.claude/settings.json` : règles `deny` contre les push sur `main` / `master` et les push forcés, respectées aussi par le mode auto depuis Claude Code 2.1.353.
+
 ### Ajouté (10 décembre 2026, nouveautés Claude Code)
 - `REVIEW.md` : règles de relecture lues par `/code-review` et `/ship` (secrets, clés serveur côté client, RLS, workflows qui publient, pages publiques non demandées).
 - `.claude/skills/` : dossier des skills propres au projet, chargées aussi en session cloud ; skill `steward` pour `/ship` et `/steward` (économie de minutes Actions, jamais de déploiement).
