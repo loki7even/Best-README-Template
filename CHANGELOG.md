@@ -5,6 +5,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Ajouté (24 décembre 2026, kits de départ)
+- `kits/` : kit `site-statique` (React 19, Vite 8, Tailwind 4, routes par ancre, état local, fichier unique, docs du projet) et kit `logiciel-tauri` (module Claude par le SDK officiel, clé dans le trousseau, testés) ; `kits/creer-projet.ts` crée un projet et une icône propre.
+- Contrôle des pièges connus dans le `npm run lint` du kit : CSS hors couche Tailwind 4, fond sur `html` et `body`, sélecteur `useStore` instable, `noindex` absent, icône du kit laissée.
+- Workflow `Kits` : sur les PR qui touchent `kits/`, un projet généré doit passer lint, tests et build.
+- `docs/lecons-projets.md` : section « Sites React, Vite et Tailwind 4 ».
+
+### Modifié (24 décembre 2026)
+- Dependabot : aucune version majeure proposée (`dependency-name: "*"`), actions GitHub regroupées en une PR mensuelle ; `docs/maintenance-dependances.md` à jour.
+- CI : `actions/checkout` et `actions/setup-node` en v7.
+
 ### Ajouté (22 décembre 2026, veille outils)
 - `docs/outils-audit.md` : plugins à activer selon la stack (site, Next.js, Expo) et audits ponctuels (session-report, modern-web-guidance, skills Vercel, Trail of Bits, claude-security), avec les outils écartés.
 - `.claude/settings.json` : règles `deny` contre les push sur `main` / `master` et les push forcés, respectées aussi par le mode auto depuis Claude Code 2.1.353.

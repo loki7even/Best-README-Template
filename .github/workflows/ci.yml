@@ -22,13 +22,13 @@ jobs:
     # Le quota de minutes est partagé entre tous les dépôts privés : un job bloqué ne doit pas le vider
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Projet sans package-lock.json
         if: hashFiles('package-lock.json') == ''
         run: echo "::notice::Aucun package-lock.json, étapes Node ignorées."
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: hashFiles('package-lock.json') != ''
         with:
           node-version-file: .nvmrc

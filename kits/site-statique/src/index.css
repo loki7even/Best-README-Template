@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Couleurs du projet : utilisables en classes (bg-ink, text-muted, border-line, text-accent) */
+@theme {
+  --color-ink: #0b1020;
+  --color-surface: #141b31;
+  --color-line: #26304f;
+  --color-muted: #94a3b8;
+  --color-accent: __COULEUR__;
+}
+
+/*
+ * Tailwind 4 range ses utilitaires dans des couches (@layer) : toute règle écrite hors couche
+ * passe devant eux, quelle que soit sa précision (un h3 en font-sans resté en serif sur Tehei,
+ * une barre transparente malgré bg-night/70 sur Loudevia Games). Donc :
+ * - styles de base des balises dans @layer base ;
+ * - classes maison dans @layer components, ou en @utility ;
+ * - le contrôle `npm run lint` (scripts/verifier-pieges.ts) refuse une règle hors couche.
+ */
+@layer base {
+  /* Fond sur html seulement : avec un fond aussi sur body, les calques en z-index négatif disparaissent */
+  html {
+    background: var(--color-ink);
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* clip plutôt que hidden : un halo qui déborde ne fait plus défiler la page de côté, et sticky marche encore */
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+@layer components {
+  .card {
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: 1.25rem;
+  }
+}
