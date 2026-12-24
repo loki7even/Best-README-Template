@@ -6,7 +6,8 @@ Ce qui vérifie un projet de Lounes à chaque commit et à chaque push, sur le P
 | --- | --- | --- |
 | [verifier-pieges.ts](verifier-pieges.ts) | Contrôle des pièges connus, sans dépendance (Node 22.18 ou plus) | `scripts/verifier-pieges.ts`, lancé par `npm run lint` |
 | [lefthook.yml](lefthook.yml) | Hooks git : pièges sur les fichiers indexés avant chaque commit ; lint, tests et build avant chaque push | `lefthook.yml` à la racine |
-| [tests/](tests/) | Tests du contrôle (`node --test`) | Restent ici |
+| [verifier-site/](verifier-site/) | Suite Playwright locale : chaque route du site vérifiée (200, `h1`, titre, `noindex`, SEO des pages publiques, liens, console, sans JavaScript, captures) | `playwright.config.ts` à la racine, le reste dans `e2e/` ; `npm run verifier-site` |
+| [tests/](tests/) | Tests du contrôle et des parties de verifier-site sans navigateur (`node --test`) | Restent ici |
 
 `kits/creer-projet.ts` recopie les deux premiers dans chaque nouveau projet. Un dépôt existant ne les reçoit que si Lounes le demande, dépôt par dépôt (voir « Adopter dans un dépôt existant »).
 
@@ -68,6 +69,40 @@ node --test "kits/controles/tests/*.test.ts"           # tests, depuis Best-READ
 4. Si `core.hooksPath` est déjà réglé (ancien outil de hooks), lefthook refuse de s'installer : lancer une fois `npx lefthook install --reset-hooks-path`.
 5. Antivirus qui bloque le binaire : autoriser `node_modules\lefthook-windows-x64\bin\lefthook.exe`, puis relancer `npx lefthook install`.
 
+## Suite verifier-site (Playwright, en local)
+
+`npm run verifier-site` construit le site, sert `dist/` avec un petit serveur statique qui répond 404 aux adresses absentes (pas `vite preview`, qui renvoie l'accueil partout), puis vérifie chaque route. Jamais dans GitHub Actions sans accord de Lounes : c'est un contrôle du PC ou de la session Claude, avant une PR ou une mise en ligne.
+
+| Vérification | Pages concernées |
+| --- | --- |
+| Réponse 200, exactement un `h1`, un `<title>` | Toutes |
+| `noindex` (balise ou en-tête `X-Robots-Tag`) | Pages privées, c'est-à-dire toutes sauf celles listées dans `publiques` |
+| Pas de `noindex`, meta description, URL canonique, `og:image` | Pages de `publiques` (publication demandée par Lounes) |
+| Titres et descriptions différents d'une page à l'autre | Pages distinctes (pas les routes par ancre) |
+| Liens internes qui répondent, aucune erreur dans la console, pas de défilement de côté | Toutes |
+| Contenu lisible sans JavaScript | Pages distinctes, sauf `"sansJavaScript": false` |
+| Captures à 412 et 1 366 px dans `test-results/` | Toutes |
+
+Routes : `routes` de `verifier-site.json`, sinon le sitemap de `dist/`, sinon l'accueil seul.
+
+```json
+{
+  "routes": ["/", "/contact", "/mentions-legales"],
+  "publiques": ["/"],
+  "sansJavaScript": true,
+  "consoleIgnoree": ["Download the React DevTools"]
+}
+```
+
+```bash
+npx playwright install chromium                                  # une fois par PC
+npm run verifier-site                                            # construit, sert dist/, vérifie
+VERIFIER_SITE_URL=http://localhost:3000 npm run verifier-site    # serveur déjà lancé (Next.js : npm run build && npm start)
+CHROMIUM_PATH=/opt/pw-browsers/chromium npm run verifier-site    # session Claude cloud (navigateur préinstallé)
+```
+
+Références visuelles : `VERIFIER_SITE_VISUEL=1 npx playwright test --update-snapshots` les crée dans `e2e/references/`, puis `VERIFIER_SITE_VISUEL=1 npm run verifier-site` compare. Elles dépendent du système (polices, rendu) : les prendre et les comparer sur le même PC Windows, jamais en session cloud ni en CI.
+
 ## Adopter dans un dépôt existant
 
 À faire seulement quand Lounes le demande pour ce dépôt, dans une PR à part :
@@ -75,7 +110,8 @@ node --test "kits/controles/tests/*.test.ts"           # tests, depuis Best-READ
 1. Copier `verifier-pieges.ts` dans `scripts/`, et `lefthook.yml` à la racine.
 2. `package.json` : ajouter `&& node scripts/verifier-pieges.ts` au script `lint`, puis `npm i -D lefthook`.
 3. Lancer `node scripts/verifier-pieges.ts` : corriger les vrais problèmes, et pour les exceptions voulues, commentaire `pieges-ignorer` ou `pieges.config.json`.
-4. Si le dépôt avait déjà son propre `verifier-pieges.ts` (traiteur-algerien), le remplacer : les cinq règles d'origine y sont, sous les mêmes noms de fonctions.
+4. verifier-site (facultatif) : copier `verifier-site/playwright.config.ts` à la racine et les trois autres fichiers dans `e2e/`, `npm i -D @playwright/test`, script `"verifier-site": "playwright test"`, ajouter `e2e` et `playwright.config.ts` à l'`include` du `tsconfig.json`, et écrire `verifier-site.json`.
+5. Si le dépôt avait déjà son propre `verifier-pieges.ts` (traiteur-algerien), le remplacer : les cinq règles d'origine y sont, sous les mêmes noms de fonctions.
 
 ## Ajouter une règle
 

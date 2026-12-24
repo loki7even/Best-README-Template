@@ -97,6 +97,24 @@ function remplacer(texte: string, valeurs: Record<string, string>): string {
   return Object.entries(valeurs).reduce((t, [k, v]) => t.replaceAll(`__${k}__`, v), texte);
 }
 
+// Contrôles partagés (source unique : kits/controles), recopiés dans chaque projet : [source, destination]
+const CONTROLES: [string, string][] = [
+  ["verifier-pieges.ts", "scripts/verifier-pieges.ts"],
+  ["lefthook.yml", "lefthook.yml"],
+  ["verifier-site/playwright.config.ts", "playwright.config.ts"],
+  ["verifier-site/verifier-site.pw.ts", "e2e/verifier-site.pw.ts"],
+  ["verifier-site/routes.ts", "e2e/routes.ts"],
+  ["verifier-site/servir.ts", "e2e/servir.ts"],
+];
+
+export function copierControles(cible: string): string[] {
+  for (const [src, dest] of CONTROLES) {
+    mkdirSync(dirname(join(cible, dest)), { recursive: true });
+    cpSync(join(RACINE, "kits", "controles", src), join(cible, dest));
+  }
+  return CONTROLES.map(([, dest]) => dest);
+}
+
 export type Options = { nom: string; id?: string; port?: string; couleur?: string; date?: string };
 
 export function creerSiteStatique(cible: string, o: Options): string[] {
@@ -134,11 +152,7 @@ export function creerSiteStatique(cible: string, o: Options): string[] {
     else cpSync(src, dest);
     ecrits.push(rel);
   }
-  // Contrôle partagé des pièges connus (source unique : kits/controles)
-  mkdirSync(join(cible, "scripts"), { recursive: true });
-  cpSync(join(RACINE, "kits", "controles", "verifier-pieges.ts"), join(cible, "scripts", "verifier-pieges.ts"));
-  cpSync(join(RACINE, "kits", "controles", "lefthook.yml"), join(cible, "lefthook.yml"));
-  ecrits.push("scripts/verifier-pieges.ts", "lefthook.yml");
+  ecrits.push(...copierControles(cible));
   // Icône propre au projet, à la place de celle du kit
   writeFileSync(join(cible, "public", "icon.svg"), icone(o.nom, valeurs.COULEUR));
   return ecrits;

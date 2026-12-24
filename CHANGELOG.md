@@ -8,7 +8,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 ### Ajouté (24 décembre 2026, contrôles sans IA)
 - `kits/controles/verifier-pieges.ts` : contrôle partagé par tous les kits, sans dépendance ; aux cinq règles du kit site-statique s'ajoutent secret commité, clé serveur exposée (`VITE_`, `NEXT_PUBLIC_`, code client), workflow qui consomme le quota (push, schedule, `timeout-minutes`, Windows/macOS), variable absente de `.env.example`, modèle Claude en dur ou retiré, page Next.js sans `noindex`. Messages « cause, puis correctif » écrits pour un agent, exceptions `pieges-ignorer`, réglages `pieges.config.json`, 28 tests `node --test`.
 - `kits/controles/lefthook.yml` : pièges avant chaque commit, lint, tests et build avant chaque push ; installation sous Windows documentée.
-- Le kit site-statique reçoit le contrôle partagé et lefthook par `creer-projet.ts`.
+- `kits/controles/verifier-site/` : suite Playwright locale (200, un seul `h1`, titre et description uniques, `noindex` des pages privées, canonique et `og:image` des pages publiques, liens internes, console, contenu sans JavaScript, captures 412 et 1 366 px, références visuelles sur le PC seulement) et serveur statique sans repli SPA.
+- Le kit site-statique reçoit le contrôle partagé, lefthook et verifier-site par `creer-projet.ts` ; `.gitignore` ignore `test-results/` et `playwright-report/`.
 
 ### Ajouté (24 décembre 2026, kits de départ)
 - `kits/` : kit `site-statique` (React 19, Vite 8, Tailwind 4, routes par ancre, état local, fichier unique, docs du projet) et kit `logiciel-tauri` (module Claude par le SDK officiel, clé dans le trousseau, testés) ; `kits/creer-projet.ts` crée un projet et une icône propre.

@@ -23,9 +23,9 @@
 - [x] Commit : `feat: hooks git lefthook dans les kits`
 
 ### Lot 3. Suite `verifier-site`
-- [ ] Playwright Test local : routes lues dans le sitemap ou `routes.json`, 200, un seul `h1`, titre et description uniques, canonique, `og:image`, liens internes, console, `noindex` des pages privées, contenu sans JavaScript, captures 412 et 1 366 px.
-- [ ] Essai sur un projet généré depuis site-statique.
-- [ ] Commit : `feat: suite verifier-site (Playwright local)`
+- [x] Playwright Test local : routes lues dans le sitemap ou `routes.json`, 200, un seul `h1`, titre et description uniques, canonique, `og:image`, liens internes, console, `noindex` des pages privées, contenu sans JavaScript, captures 412 et 1 366 px.
+- [x] Essai sur un projet généré depuis site-statique.
+- [x] Commit : `feat: suite verifier-site (Playwright local)`
 
 ### Lot 4. Kits avec serveur
 - [ ] `next-supabase` : Next.js 16, Supabase RLS, lien magique, `PaymentProvider` (Stripe derrière une interface), Resend, pages légales.
@@ -36,6 +36,8 @@
 - [ ] `creer-projet.ts` génère les quatre kits et recopie les contrôles ; `kits/README.md`, `docs/lecons-projets.md`.
 
 ## Journal
+- Fait : lot 3 (34 tests node, projet généré : 2 routes vérifiées par Playwright en 5 s ; noindex retiré et double h1 bien refusés).
+- Décision : verifier-site lit le sitemap sur disque (dist/sitemap.xml), pas par HTTP — Playwright doit connaître les tests avant de lancer le serveur — risque : un sitemap généré à la volée (Next.js) demande `routes` dans verifier-site.json.
 - Fait : lots 1 et 2 (28 tests `node --test`, projet généré : lint, 14 tests Vitest et build:fichier passent ; hook pre-commit essayé : une clé Stripe indexée bloque le commit).
 - Décision : tests du contrôle partagé en `node:test`, pas Vitest — aucune installation dans ce dépôt modèle (il n'a pas de `package.json`) — risque : syntaxe d'assertion différente de Vitest dans les kits, acceptable.
 - Décision : une seule branche et une PR mise à jour lot par lot (branche imposée par la session) — risque : PR plus grosse à relire ; chaque lot a son commit.

@@ -13,6 +13,7 @@ npm run lint           # TypeScript + contrôle des pièges connus
 npm test
 npm run build          # dist/
 npm run build:fichier  # dist/__ID__.html, s'ouvre d'un double-clic
+npm run verifier-site  # Playwright local (une fois : npx playwright install chromium)
 ```
 
 Node 22.18 ou plus. Documentation : [docs/README.md](docs/README.md). Consignes pour Claude : [CLAUDE.md](CLAUDE.md).

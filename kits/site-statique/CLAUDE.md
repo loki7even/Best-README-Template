@@ -16,6 +16,7 @@
 | `src/lib/store.ts` | État partagé gardé dans le navigateur (`useStore`, `actions`) |
 | `src/index.css` | Thème Tailwind 4 (`@theme`) et styles maison, toujours dans une couche |
 | `scripts/verifier-pieges.ts` | Contrôle des pièges connus (secrets, clés exposées, workflows, CSS…), lancé par `npm run lint` |
+| `e2e/`, `playwright.config.ts`, `verifier-site.json` | Suite verifier-site (Playwright, en local seulement) |
 | `lefthook.yml` | Hooks git installés par `npm install` : pièges avant chaque commit, lint, tests et build avant chaque push |
 | `scripts/fichier-unique.ts` | `dist/__ID__.html`, tout en un fichier |
 
@@ -30,6 +31,7 @@ npm run lint           # TypeScript + contrôle des pièges connus
 npm test               # Vitest
 npm run build          # dist/ (statique, base relative), lance aussi lint
 npm run build:fichier  # dist/__ID__.html : s'ouvre d'un double-clic
+npm run verifier-site  # Playwright local : chaque route (verifier-site.json), noindex, h1, liens, console, captures
 deployer               # mise en ligne depuis le PC (outil du dépôt LOUDEVIA), voir docs/mise-en-ligne.md
 ```
 

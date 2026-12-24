@@ -452,7 +452,8 @@ export function workflowActions(fichier: string, yaml: string): Probleme[] {
 // ---------------------------------------------------------------------------------------------
 
 const ENV_TOUJOURS_LA = new Set(["MODE", "DEV", "PROD", "SSR", "BASE_URL", "NODE_ENV", "CI", "HOME", "PATH", "TZ", "PWD", "TMPDIR", "NEXT_RUNTIME", "PORT"]);
-const ENV_PREFIXES_FOURNIS = /^(GITHUB_|RUNNER_|VERCEL_|npm_|LEFTHOOK|PLAYWRIGHT_|TAURI_|EAS_|EXPO_OS)/;
+// Variables d'outils (CI, hooks, verifier-site), pas de réglage du projet
+const ENV_PREFIXES_FOURNIS = /^(GITHUB_|RUNNER_|VERCEL_|npm_|LEFTHOOK|PLAYWRIGHT_|TAURI_|EAS_|EXPO_OS|VERIFIER_SITE_|CHROMIUM_PATH$)/;
 // Variables injectées par Supabase dans les Edge Functions
 const ENV_SUPABASE = new Set(["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_DB_URL", "SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_SECRET_KEYS", "SUPABASE_JWKS"]);
 
