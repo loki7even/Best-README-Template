@@ -1,0 +1,3 @@
+# Privé par défaut
+User-agent: *
+Disallow: /

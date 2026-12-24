@@ -29,13 +29,14 @@
 
 ### Lot 4. Kits avec serveur
 - [x] `next-supabase` : Next.js 16, Supabase RLS, lien magique, `PaymentProvider` (Stripe derrière une interface), Resend, pages légales.
-- [ ] `site-supabase-admin` : Vite, Supabase, `/admin`, pré-rendu.
-- [ ] Commit par kit.
+- [x] `site-supabase-admin` : Vite, Supabase, `/admin`, pré-rendu.
+- [x] Commit par kit.
 
 ### Lot 5. Générateur et docs
-- [ ] `creer-projet.ts` génère les quatre kits et recopie les contrôles ; `kits/README.md`, `docs/lecons-projets.md`.
+- [x] `creer-projet.ts` génère les quatre kits et recopie les contrôles ; `kits/README.md`, `docs/lecons-projets.md`.
 
 ## Journal
+- Fait : kit site-supabase-admin et lot 5 (projet généré : lint, 5 tests, build avec 4 pages pré-rendues, verifier-site 9/9 dont contenu sans JavaScript).
 - Fait : kit next-supabase (projet généré : lint, 4 tests, next build, verifier-site 11/11 ; la suite a attrapé une description partagée entre pages, corrigée dans le kit).
 - Fait : lot 3 (34 tests node, projet généré : 2 routes vérifiées par Playwright en 5 s ; noindex retiré et double h1 bien refusés).
 - Décision : verifier-site lit le sitemap sur disque (dist/sitemap.xml), pas par HTTP — Playwright doit connaître les tests avant de lancer le serveur — risque : un sitemap généré à la volée (Next.js) demande `routes` dans verifier-site.json.

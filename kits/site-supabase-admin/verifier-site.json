@@ -1,0 +1,6 @@
+{
+  "routes": ["/", "/contact/", "/mentions-legales/", "/admin/"],
+  "publiques": [],
+  "sansJavaScript": true,
+  "consoleIgnoree": []
+}

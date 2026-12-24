@@ -28,7 +28,7 @@ Ce que les projets de Lounes ont appris à leurs dépens, rassemblé ici pour ne
 
 ## Sites React, Vite et Tailwind 4
 
-Ces pièges sont intégrés au kit `site-statique` ([kits/](../kits/README.md)) : ceux marqués « contrôlé » sont refusés par son `npm run lint`.
+Ces pièges sont intégrés aux kits ([kits/](../kits/README.md)) : ceux marqués « contrôlé » sont refusés par `npm run lint` et avant chaque commit ([kits/controles](../kits/controles/README.md)).
 
 | Leçon | Règle retenue | Source |
 | --- | --- | --- |

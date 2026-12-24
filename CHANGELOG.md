@@ -10,6 +10,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 - `kits/controles/lefthook.yml` : pièges avant chaque commit, lint, tests et build avant chaque push ; installation sous Windows documentée.
 - `kits/controles/verifier-site/` : suite Playwright locale (200, un seul `h1`, titre et description uniques, `noindex` des pages privées, canonique et `og:image` des pages publiques, liens internes, console, contenu sans JavaScript, captures 412 et 1 366 px, références visuelles sur le PC seulement) et serveur statique sans repli SPA.
 - Kit `next-supabase` : Next.js 16, Supabase avec RLS et lien magique, `PaymentProvider` (Stripe Checkout et prestataire fictif, statut « payé » par le webhook signé seulement), Resend, pages légales, migration de départ, variables validées par Zod.
+- Kit `site-supabase-admin` : Vite, pré-rendu au build (une page HTML par route, hydratation), adresses réelles, Supabase avec RLS (`is_admin()`, formulaire de contact), `/admin/` par lien magique, `.htaccess` (HTTPS, 404, noindex).
+- `creer-projet.ts` génère les trois kits complets (`site-statique`, `next-supabase`, `site-supabase-admin`).
 - `verifier-pieges` : chaque fichier suit le `.env.example` le plus proche (dépôts à plusieurs projets).
 - Le kit site-statique reçoit le contrôle partagé, lefthook et verifier-site par `creer-projet.ts` ; `.gitignore` ignore `test-results/` et `playwright-report/`.
 

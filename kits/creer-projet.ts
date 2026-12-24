@@ -193,8 +193,10 @@ function main(args: string[]) {
     creerProjet(commande as Kit, a, { nom, id: option(args, "id"), port: option(args, "port"), couleur: option(args, "couleur") });
     console.log(`Projet créé dans ${a}. Ensuite :
   cd ${a}
-  npm install            # crée package-lock.json (la CI en a besoin)
-  npm run lint && npm test && npm run build
+  git init               # si le dossier n'est pas déjà un clone : lefthook installe ses hooks dans .git
+  npm install            # crée package-lock.json (la CI en a besoin) et installe les hooks git
+  npm run lint && npm test && npm run build${commande === "site-statique" ? "" : "\n  cp .env.example .env.local   # puis remplir (Supabase) ; le site démarre aussi sans"}
+  npx playwright install chromium && npm run verifier-site   # une fois par PC, puis avant chaque PR qui touche les pages
   Remplir les [crochets] de CLAUDE.md, docs/projet.md et docs/plan.md, puis commiter sur une branche et ouvrir la PR.
   Ajouter la ligne du projet au registre de LOUDEVIA/docs/README.md (petite PR séparée).`);
   } else if (commande === "icone" && a && b) {
