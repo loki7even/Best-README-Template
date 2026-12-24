@@ -231,6 +231,18 @@ describe("projet complet", () => {
     assert.deepEqual(verifier(d), []);
   });
 
+  it("dépôt à plusieurs projets : chaque fichier suit le .env.example le plus proche", () => {
+    const d = projet({
+      ".env.example": "RACINE=\n",
+      "app/.env.example": "APP_KEY=\n",
+      "app/src/a.ts": "process.env.APP_KEY; process.env.RACINE;",
+      "outil/b.ts": "process.env.RACINE;",
+    });
+    const p = verifier(d);
+    assert.deepEqual(p.map((q) => [q.fichier, q.message.split(" ")[0]]), [["app/src/a.ts", "RACINE"]]);
+    assert.match(p[0]!.message, /app\/\.env\.example/);
+  });
+
   it("le dépôt Best-README-Template lui-même ne contient aucun piège", () => {
     assert.deepEqual(verifier(fileURLToPath(new URL("../../..", import.meta.url))), []);
   });

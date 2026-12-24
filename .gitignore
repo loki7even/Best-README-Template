@@ -41,3 +41,6 @@ Thumbs.db
 
 # Rust
 target/
+
+# Next.js (régénéré par next dev et next build)
+next-env.d.ts

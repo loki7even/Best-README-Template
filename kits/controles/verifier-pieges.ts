@@ -477,24 +477,35 @@ export function variablesExemple(texte: string): Set<string> {
   return new Set([...texte.matchAll(/^\s*#?\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=/gm)].map((m) => m[1]!));
 }
 
-export function envAbsentes(fichiersCode: { fichier: string; source: string }[], exemple: string | null, ignorees: string[] = []): Probleme[] {
-  const connues = variablesExemple(exemple ?? "");
+/**
+ * `exemple` : contenu du .env.example, ou fonction qui renvoie celui du dossier le plus proche du fichier
+ * (dépôt à plusieurs projets : chaque sous-projet a le sien). null : pas de .env.example.
+ */
+export function envAbsentes(
+  fichiersCode: { fichier: string; source: string }[],
+  exemple: string | null | ((fichier: string) => { chemin: string; texte: string } | null),
+  ignorees: string[] = [],
+): Probleme[] {
+  const trouver = typeof exemple === "function" ? exemple : () => (exemple === null ? null : { chemin: ".env.example", texte: exemple });
   const deja = new Set<string>();
   const out: Probleme[] = [];
   for (const { fichier, source } of fichiersCode) {
     if (TEST.test(fichier)) continue;
+    const ex = trouver(fichier);
+    const connues = variablesExemple(ex?.texte ?? "");
     const edge = /(^|\/)supabase\/functions\//.test(fichier);
     for (const v of variablesLues(source)) {
-      if (connues.has(v.nom) || deja.has(v.nom) || ignorees.includes(v.nom) || ENV_TOUJOURS_LA.has(v.nom) || ENV_PREFIXES_FOURNIS.test(v.nom)) continue;
+      const cle = `${ex?.chemin ?? ""}:${v.nom}`;
+      if (connues.has(v.nom) || deja.has(cle) || ignorees.includes(v.nom) || ENV_TOUJOURS_LA.has(v.nom) || ENV_PREFIXES_FOURNIS.test(v.nom)) continue;
       if (edge && ENV_SUPABASE.has(v.nom)) continue;
       if (ignoreSurLigne(source, v.ligne, "env-absente")) continue;
-      deja.add(v.nom);
+      deja.add(cle);
       out.push(
         pb(
           "env-absente",
           fichier,
           v.ligne,
-          `${v.nom} est lue ici mais absente de .env.example${exemple === null ? " (fichier introuvable)" : ""} : la personne qui clone le projet ne saura pas qu'il faut la fournir. Correctif : ajouter la ligne « ${v.nom}= » sans valeur dans .env.example, avec un commentaire qui dit où trouver la valeur.`,
+          `${v.nom} est lue ici mais absente de ${ex?.chemin ?? ".env.example (fichier introuvable)"} : la personne qui clone le projet ne saura pas qu'il faut la fournir. Correctif : ajouter la ligne « ${v.nom}= » sans valeur dans ${ex?.chemin ?? ".env.example"}, avec un commentaire qui dit où trouver la valeur.`,
         ),
       );
     }
@@ -633,8 +644,16 @@ export function verifier(root: string, reglages: Reglages = lireReglages(root)):
   }
   if (!/"next"\s*:/.test(pkg) && fichiers.includes("index.html")) out.push(...noindexAbsent("index.html", read("index.html")));
   out.push(...noindexNext(code.filter((c) => /^(src\/)?app\//.test(c.fichier))));
-  const exemple = fichiers.includes(".env.example") ? read(".env.example") : null;
-  out.push(...envAbsentes(code, exemple, reglages.envIgnorees));
+  // .env.example le plus proche de chaque fichier (un dépôt peut contenir plusieurs projets)
+  const exemples = new Map(fichiers.filter((f) => basename(f) === ".env.example").map((f) => [f.slice(0, -".env.example".length), f]));
+  const plusProche = (fichier: string) => {
+    for (let d = fichier.slice(0, fichier.lastIndexOf("/") + 1); ; d = d.slice(0, d.slice(0, -1).lastIndexOf("/") + 1)) {
+      const f = exemples.get(d);
+      if (f) return { chemin: f, texte: read(f) };
+      if (d === "") return null;
+    }
+  };
+  out.push(...envAbsentes(code, plusProche, reglages.envIgnorees));
   out.push(...modelesClaude(code));
 
   const coupees = new Set(reglages.desactiver ?? []);

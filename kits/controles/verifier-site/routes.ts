@@ -12,6 +12,8 @@ export type ReglagesSite = {
   publiques?: string[];
   /** Le contenu doit être lisible sans JavaScript (site pré-rendu ou Next.js). false pour une appli à routes par ancre. */
   sansJavaScript?: boolean;
+  /** Commande qui sert le site construit ({port} remplacé). Par défaut : build puis serveur statique de dist/. */
+  serveur?: string;
   /** Messages de console tolérés (expressions régulières). */
   consoleIgnoree?: string[];
 };

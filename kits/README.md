@@ -6,6 +6,7 @@ Les kits ajoutent du code prêt à l'emploi par-dessus le modèle, pour que la p
 | --- | --- | --- |
 | [site-statique](site-statique/) | Site ou appli web sans serveur (comme Kizuna Games, Loudevia Games, Toile de savoirs) | React 19, Vite 8, TypeScript, Tailwind 4, Zod 4, Vitest ; routes par ancre, état gardé dans le navigateur, fichier unique, `.htaccess` noindex, docs du projet, contrôle des pièges connus dans `npm run lint` |
 | [controles](controles/) | Tous les projets | Contrôle des pièges connus sans IA (secrets, clés exposées, workflows, variables, modèles Claude, `noindex`, CSS), hooks git lefthook ; recopiés par `creer-projet.ts` |
+| [next-supabase](next-supabase/) | Site avec comptes et paiement (comme PharmaHub et les modèles clients) | Next.js 16, Supabase (RLS, lien magique, `getClaims`), paiement derrière `PaymentProvider` (Stripe Checkout, prestataire fictif), Resend, pages légales à compléter, privé par défaut, migration de départ, Vitest et verifier-site |
 | [logiciel-tauri](logiciel-tauri/) | Logiciel de bureau Tauri 2 (comme Atelier, Formateur, KZ Monteur) | Module Claude par le SDK officiel et clé dans le trousseau, testés ; icône propre ; liste des pièges |
 
 ## Créer un projet depuis le kit site-statique

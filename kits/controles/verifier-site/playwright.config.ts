@@ -4,9 +4,12 @@
 //   VERIFIER_SITE_URL=http://localhost:3000 npm run verifier-site   vérifie un serveur déjà lancé (Next.js, préproduction)
 //   VERIFIER_SITE_VISUEL=1 npm run verifier-site                     compare aussi aux références visuelles (PC seulement)
 import { defineConfig, devices } from "@playwright/test";
+import { lireReglagesSite } from "./e2e/routes.ts";
 
 const url = process.env.VERIFIER_SITE_URL;
 const port = Number(process.env.VERIFIER_SITE_PORT ?? 4173);
+// Commande qui sert le site construit ; {port} est remplacé. Next.js : "npm run build && npx next start -p {port}"
+const serveur = (lireReglagesSite(process.cwd()).serveur ?? "npm run build && node e2e/servir.ts dist {port}").replaceAll("{port}", String(port));
 
 export default defineConfig({
   testDir: "e2e",
@@ -24,5 +27,5 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: url
     ? undefined
-    : { command: `npm run build && node e2e/servir.ts dist ${port}`, url: `http://127.0.0.1:${port}`, reuseExistingServer: true, timeout: 180_000 },
+    : { command: serveur, url: `http://127.0.0.1:${port}`, reuseExistingServer: true, timeout: 180_000 },
 });

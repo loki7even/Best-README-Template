@@ -1,0 +1,7 @@
+{
+  "routes": ["/", "/connexion", "/mentions-legales", "/confidentialite", "/cgv"],
+  "publiques": [],
+  "sansJavaScript": true,
+  "serveur": "npm run build && npx next start -p {port}",
+  "consoleIgnoree": []
+}
