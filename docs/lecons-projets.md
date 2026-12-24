@@ -1,6 +1,6 @@
 # Leçons des projets
 
-Mis à jour le 10 décembre 2026
+Mis à jour le 24 décembre 2026
 
 Ce que les projets de Lounes ont appris à leurs dépens, rassemblé ici pour ne pas le réapprendre. Chaque ligne cite le dépôt où le détail se trouve. Les erreurs propres à un seul projet vont dans son `docs/erreurs-connues.md` ; celles qui peuvent toucher d'autres projets remontent ici. Ajouter une ligne à chaque piège nouveau, et la règle correspondante dans le modèle (`CLAUDE.md`, workflows ou checklist de `TEMPLATE.md`).
 
@@ -25,6 +25,19 @@ Ce que les projets de Lounes ont appris à leurs dépens, rassemblé ici pour ne
 | HSTS activé trop tôt bloque le site si le certificat a un souci | Activer l'en-tête HSTS seulement après quelques jours de HTTPS sans erreur | LAGames, Kizuna-Sekai |
 | Les enregistrements MX, SPF et DKIM font marcher les e-mails du domaine | Ne jamais les modifier ni « réinitialiser la zone DNS » en reliant un site | Kizuna-Sekai |
 | Un premier déploiement tardif fait découvrir les problèmes d'hébergement à la fin | Envoyer une page vide sur l'hébergeur dès l'initialisation | Modèle site web LOUDEVIA |
+
+## Sites React, Vite et Tailwind 4
+
+Ces pièges sont intégrés au kit `site-statique` ([kits/](../kits/README.md)) : ceux marqués « contrôlé » sont refusés par son `npm run lint`.
+
+| Leçon | Règle retenue | Source |
+| --- | --- | --- |
+| Une règle CSS écrite hors `@layer` passe devant tous les utilitaires de Tailwind 4, quelle que soit sa précision (un `h3` en `font-sans` resté en serif, une barre transparente malgré `bg-night/70`) | Styles maison dans `@layer base`, `@layer components` ou `@utility` (contrôlé) | Tehei Funéraire, puis Loudevia Games |
+| Avec un fond sur `html` et sur `body`, les calques en `z-index` négatif disparaissent | Fond sur `html` seulement (contrôlé) | Loudevia Games |
+| Un sélecteur `useStore((s) => s.items.map(...))` crée une valeur à chaque lecture : boucle de rendus, page blanche (erreur React 185) | Lire la valeur stockée, transformer après (contrôlé) | Loudevia Games |
+| Copier deux projets voisins à la main les fait diverger (`fichier-unique.mjs` contre `single-file.mjs`, une CI dans l'un et pas dans l'autre) et recopie les erreurs (icône d'un autre logiciel) | Partir d'un kit, générer une icône propre (contrôlé) | Kizuna Games, Loudevia Games, Toile de savoirs, KZ Monteur |
+| `hashFiles()` dans le `env` d'un job rend le workflow invalide : la CI ne démarre jamais | Le test va dans le `if` de chaque étape | erp-facturation, tehei-funeraire |
+| Un calque `position: fixed` reste limité à un bloc quand un parent animé garde un `transform` | `createPortal(…, document.body)` | Toile de savoirs |
 
 ## Offres gratuites et leurs limites
 

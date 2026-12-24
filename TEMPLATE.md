@@ -12,7 +12,9 @@ Pour le déroulé complet d'un projet client (devis, maquettes, mise en ligne, m
 
 ## 2. Ajouter le code
 
-Générer le projet dans le dossier cloné, puis garder les fichiers du modèle quand l'outil propose de les écraser :
+**Site statique (React + Vite) ou logiciel Tauri : partir d'un kit** ([kits/README.md](kits/README.md)). `node kits/creer-projet.ts site-statique <dossier> --nom "Nom"` pose le modèle et le code de départ (routes, état, fichier unique, docs, contrôle des pièges connus) ; les étapes ci-dessous ne servent alors plus. Pour un logiciel Tauri, le kit fournit le module Claude, la clé dans le trousseau et l'icône.
+
+Sinon, générer le projet dans le dossier cloné, puis garder les fichiers du modèle quand l'outil propose de les écraser :
 
 ```bash
 # Site vitrine (React + Vite + TypeScript + Tailwind)

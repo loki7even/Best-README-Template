@@ -1,18 +1,18 @@
-# Mises à jour automatiques, regroupées pour limiter le nombre de pull requests.
+# Mises à jour automatiques, une fois par mois et regroupées, pour limiter les PR et les minutes Actions
+# (chaque PR Dependabot lance la CI). Voir docs/maintenance-dependances.md.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      # Mensuel : chaque PR Dependabot lance la CI, donc consomme des minutes Actions
       interval: monthly
-    open-pull-requests-limit: 5
-    # Versions majeures écartées : migration à faire à la main (voir docs/maintenance-dependances.md).
+    open-pull-requests-limit: 3
+    # Aucune version majeure proposée : elles cassent souvent le build (TypeScript 7, ESLint 10, @types/node 26).
+    # Migration à faire à la main, environ tous les trois mois.
     ignore:
-      - dependency-name: "typescript"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+    # Une seule PR par mois pour toutes les mineures et correctifs
     groups:
       mineures-et-correctifs:
         update-types: [minor, patch]
@@ -24,5 +24,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Toutes les actions dans une seule PR par mois
+    groups:
+      actions:
+        patterns: ["*"]
     commit-message:
       prefix: ci

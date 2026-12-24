@@ -1,0 +1,36 @@
+name: Kits
+
+# Vérifie le kit site-statique sur chaque PR qui touche kits/ : un projet généré doit passer lint, tests et build.
+# Propre à Best-README-Template : creer-projet.ts ne recopie pas ce fichier dans les projets.
+# Le module Rust de logiciel-tauri se teste en local (cargo test) : sa compilation coûterait trop de minutes.
+
+on:
+  pull_request:
+    paths: ["kits/**", ".github/workflows/kits.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: kits-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site-statique:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Créer un projet d'essai
+        run: node kits/creer-projet.ts site-statique "$RUNNER_TEMP/essai" --nom "Projet essai"
+      - name: Installer, vérifier, construire
+        working-directory: ${{ runner.temp }}/essai
+        run: |
+          npm install --no-audit --no-fund
+          npm run lint
+          npm test
+          npm run build:fichier

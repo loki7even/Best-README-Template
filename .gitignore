@@ -36,3 +36,6 @@ Thumbs.db
 
 # Claude Code : réglages personnels
 .claude/settings.local.json
+
+# Rust
+target/

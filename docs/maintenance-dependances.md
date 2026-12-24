@@ -58,24 +58,24 @@ Pour une majeure qui touche l'affichage, ouvrir aussi les pages concernées (ape
 
 ## Versions majeures écartées
 
-Le bloc `ignore` de `.github/dependabot.yml` empêche Dependabot de proposer certaines majeures. Les revoir environ tous les trois mois, et retirer la ligne une fois la mise à jour faite à la main.
+Depuis le 24 décembre 2026, le modèle écarte **toutes** les majeures (`dependency-name: "*"`) : elles cassaient souvent le build (TypeScript 7, ESLint 10, @types/node 26) et relançaient la CI à chaque rebase. Une fois par trimestre, faire les majeures à la main, dans une PR dédiée, après lecture des notes de version. Les mineures et correctifs arrivent en une seule PR par mois, les actions GitHub aussi.
 
-| Paquet | Où | Raison (2026-11-13) |
-| --- | --- | --- |
-| typescript 7 | Tous les dépôts | Nouveau compilateur entièrement refait, encore instable : attendre qu'il mûrisse |
-| @types/node (majeure) | Tous les dépôts | Doit suivre la version de Node de la CI, pas la dernière parue |
-| vite, @vitejs/plugin-react, react, react-dom, @types/react, @types/react-dom (majeures) | GazelleTransports | Les PR échouaient à l'installation (conflit de dépendances) : migration à faire à la main |
-| expo, expo-\*, react-native, react-native-\*, react, react-dom | WTFast | Se mettent à jour ensemble avec `npx expo install --fix` |
-
-Bloc à copier dans l'entrée npm de `.github/dependabot.yml` :
+Bloc de l'entrée npm de `.github/dependabot.yml` :
 
 ```yaml
     ignore:
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/node"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 ```
+
+Cas particuliers déjà rencontrés, à garder en tête lors de la migration manuelle :
+
+| Paquet | Où | Raison |
+| --- | --- | --- |
+| typescript 7 | Tous les dépôts | Nouveau compilateur entièrement refait : attendre qu'il mûrisse (2026-11-13) |
+| @types/node (majeure) | Tous les dépôts | Doit suivre la version de Node de la CI, pas la dernière parue |
+| vite, @vitejs/plugin-react, react, react-dom, @types/react, @types/react-dom | GazelleTransports | Les PR échouaient à l'installation (conflit de dépendances) |
+| expo, expo-\*, react-native, react-native-\*, react, react-dom | WTFast | Se mettent à jour ensemble avec `npx expo install --fix` |
 
 ## Pièges connus
 
