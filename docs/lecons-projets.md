@@ -56,6 +56,7 @@ Ces pièges sont intégrés au kit `site-statique` ([kits/](../kits/README.md)) 
 | Une clé qui ne sert qu'au build (Google Places) n'a rien à faire dans le navigateur | Pas de préfixe `VITE_` ; elle reste dans les secrets GitHub et n'est lue que par le script de build | GazelleTransports |
 | Une clé « publique par nature » (Web3Forms, Supabase publishable) reste quand même hors du dépôt | `.env.local` et secrets GitHub ; le workflow s'arrête avec un message clair si elle manque | GazelleTransports, LAGames |
 | Les identifiants FTP, SFTP, OVH, Ionos ou Google se retrouvent vite dans une doc | La doc dit où les trouver, jamais leur valeur | Kizuna-Sekai |
+| Une règle écrite dans `REVIEW.md` ne protège que si une relecture a lieu | Les règles vérifiables sans IA (secret, clé `VITE_`, workflow, `.env.example`, modèle Claude, `noindex`) sont refusées par `scripts/verifier-pieges.ts` avant chaque commit ([kits/controles](../kits/controles/README.md)) | Best-README-Template |
 
 ## Applications mobiles
 

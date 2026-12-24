@@ -5,6 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Ajouté (24 décembre 2026, contrôles sans IA)
+- `kits/controles/verifier-pieges.ts` : contrôle partagé par tous les kits, sans dépendance ; aux cinq règles du kit site-statique s'ajoutent secret commité, clé serveur exposée (`VITE_`, `NEXT_PUBLIC_`, code client), workflow qui consomme le quota (push, schedule, `timeout-minutes`, Windows/macOS), variable absente de `.env.example`, modèle Claude en dur ou retiré, page Next.js sans `noindex`. Messages « cause, puis correctif » écrits pour un agent, exceptions `pieges-ignorer`, réglages `pieges.config.json`, 28 tests `node --test`.
+- `kits/controles/lefthook.yml` : pièges avant chaque commit, lint, tests et build avant chaque push ; installation sous Windows documentée.
+- Le kit site-statique reçoit le contrôle partagé et lefthook par `creer-projet.ts`.
+
 ### Ajouté (24 décembre 2026, kits de départ)
 - `kits/` : kit `site-statique` (React 19, Vite 8, Tailwind 4, routes par ancre, état local, fichier unique, docs du projet) et kit `logiciel-tauri` (module Claude par le SDK officiel, clé dans le trousseau, testés) ; `kits/creer-projet.ts` crée un projet et une icône propre.
 - Contrôle des pièges connus dans le `npm run lint` du kit : CSS hors couche Tailwind 4, fond sur `html` et `body`, sélecteur `useStore` instable, `noindex` absent, icône du kit laissée.

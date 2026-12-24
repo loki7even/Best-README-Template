@@ -134,6 +134,11 @@ export function creerSiteStatique(cible: string, o: Options): string[] {
     else cpSync(src, dest);
     ecrits.push(rel);
   }
+  // Contrôle partagé des pièges connus (source unique : kits/controles)
+  mkdirSync(join(cible, "scripts"), { recursive: true });
+  cpSync(join(RACINE, "kits", "controles", "verifier-pieges.ts"), join(cible, "scripts", "verifier-pieges.ts"));
+  cpSync(join(RACINE, "kits", "controles", "lefthook.yml"), join(cible, "lefthook.yml"));
+  ecrits.push("scripts/verifier-pieges.ts", "lefthook.yml");
   // Icône propre au projet, à la place de celle du kit
   writeFileSync(join(cible, "public", "icon.svg"), icone(o.nom, valeurs.COULEUR));
   return ecrits;

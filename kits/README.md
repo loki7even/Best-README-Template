@@ -5,6 +5,7 @@ Les kits ajoutent du code prêt à l'emploi par-dessus le modèle, pour que la p
 | Kit | Pour quoi | Ce qu'il apporte |
 | --- | --- | --- |
 | [site-statique](site-statique/) | Site ou appli web sans serveur (comme Kizuna Games, Loudevia Games, Toile de savoirs) | React 19, Vite 8, TypeScript, Tailwind 4, Zod 4, Vitest ; routes par ancre, état gardé dans le navigateur, fichier unique, `.htaccess` noindex, docs du projet, contrôle des pièges connus dans `npm run lint` |
+| [controles](controles/) | Tous les projets | Contrôle des pièges connus sans IA (secrets, clés exposées, workflows, variables, modèles Claude, `noindex`, CSS), hooks git lefthook ; recopiés par `creer-projet.ts` |
 | [logiciel-tauri](logiciel-tauri/) | Logiciel de bureau Tauri 2 (comme Atelier, Formateur, KZ Monteur) | Module Claude par le SDK officiel et clé dans le trousseau, testés ; icône propre ; liste des pièges |
 
 ## Créer un projet depuis le kit site-statique
@@ -31,7 +32,8 @@ node kits/creer-projet.ts verifier-icones ../LOUDEVIA            # deux logiciel
 
 ## Faire évoluer un kit
 
-- Un piège corrigé dans un projet, qui peut revenir ailleurs : une ligne dans [docs/lecons-projets.md](../docs/lecons-projets.md), une ligne dans `site-statique/docs/erreurs-connues.md` (« Pièges de la stack »), et si une règle simple peut l'attraper, un contrôle dans `site-statique/scripts/verifier-pieges.ts` avec son test.
+- Un piège corrigé dans un projet, qui peut revenir ailleurs : une ligne dans [docs/lecons-projets.md](../docs/lecons-projets.md), une ligne dans `site-statique/docs/erreurs-connues.md` (« Pièges de la stack »), et si une règle simple peut l'attraper, un contrôle dans [controles/verifier-pieges.ts](controles/verifier-pieges.ts) avec son test (marche à suivre dans [controles/README.md](controles/README.md)).
+- Tests du contrôle partagé : `node --test "kits/controles/tests/*.test.ts"` (aucune installation).
 - Vérifier un changement du kit : `node kits/creer-projet.ts site-statique /tmp/essai --nom "Essai"`, puis `npm install`, `npm run lint`, `npm test`, `npm run build:fichier` dans `/tmp/essai`. La CI `Kits` le fait sur chaque PR qui touche `kits/`.
 - Module Tauri : `cargo test` dans `logiciel-tauri/claude/`, puis recopier les fichiers dans les logiciels qui le veulent.
 - Les versions du `package.json` du kit montent à la main, une fois par trimestre, en même temps que la migration des majeures (voir [docs/maintenance-dependances.md](../docs/maintenance-dependances.md)).
