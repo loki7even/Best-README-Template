@@ -25,6 +25,8 @@ npm-debug.log*
 
 # Tests
 coverage/
+test-results/
+playwright-report/
 
 # Éditeurs et systèmes
 .vscode/*
@@ -39,3 +41,6 @@ Thumbs.db
 
 # Rust
 target/
+
+# Next.js (régénéré par next dev et next build)
+next-env.d.ts

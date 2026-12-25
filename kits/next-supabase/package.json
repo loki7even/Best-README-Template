@@ -1,0 +1,37 @@
+{
+  "name": "__ID__",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "next dev -p __PORT__",
+    "build": "next build",
+    "start": "next start -p __PORT__",
+    "lint": "tsc --noEmit && node scripts/verifier-pieges.ts",
+    "test": "vitest run",
+    "verifier-site": "playwright test"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "resend": "^6.51.2",
+    "server-only": "^0.0.1",
+    "stripe": "^23.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "lefthook": "^2.3.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,7 +1,8 @@
 // Crée un nouveau projet depuis un kit de Best-README-Template, ou une icône propre.
 // Node 22.18 ou plus (TypeScript lancé directement). Aucune dépendance.
 //
-//   node kits/creer-projet.ts site-statique <dossier> --nom "Mon projet" [--id mon-projet] [--port 5210] [--couleur "#38bdf8"]
+//   node kits/creer-projet.ts <kit> <dossier> --nom "Mon projet" [--id mon-projet] [--port 5210] [--couleur "#38bdf8"]
+//     kits : site-statique, next-supabase, site-supabase-admin
 //   node kits/creer-projet.ts icone "Mon projet" <fichier.svg> [--couleur "#38bdf8"]
 //   node kits/creer-projet.ts verifier-icones <dossier>   (icônes Tauri identiques entre logiciels voisins)
 import { createHash } from "node:crypto";
@@ -31,7 +32,11 @@ const FICHIERS_MODELE = [
   "docs/plans/README.md",
 ];
 
-const EXTENSIONS_TEXTE = /\.(md|json|ts|tsx|css|html|txt|yml|yaml|svg|toml|rs)$|^\.htaccess$|^\.gitignore$/;
+const EXTENSIONS_TEXTE = /\.(md|json|ts|tsx|mjs|css|html|txt|yml|yaml|svg|toml|rs|sql)$|^\.htaccess$|^\.gitignore$|^\.env\.example$/;
+
+/** Kits qui produisent un projet complet (logiciel-tauri n'apporte qu'un module). */
+export const KITS = ["site-statique", "next-supabase", "site-supabase-admin"] as const;
+export type Kit = (typeof KITS)[number];
 
 export function versId(nom: string): string {
   return nom
@@ -97,9 +102,32 @@ function remplacer(texte: string, valeurs: Record<string, string>): string {
   return Object.entries(valeurs).reduce((t, [k, v]) => t.replaceAll(`__${k}__`, v), texte);
 }
 
+// Contrôles partagés (source unique : kits/controles), recopiés dans chaque projet : [source, destination]
+const CONTROLES: [string, string][] = [
+  ["verifier-pieges.ts", "scripts/verifier-pieges.ts"],
+  ["lefthook.yml", "lefthook.yml"],
+  ["verifier-site/playwright.config.ts", "playwright.config.ts"],
+  ["verifier-site/verifier-site.pw.ts", "e2e/verifier-site.pw.ts"],
+  ["verifier-site/routes.ts", "e2e/routes.ts"],
+  ["verifier-site/servir.ts", "e2e/servir.ts"],
+];
+
+export function copierControles(cible: string): string[] {
+  for (const [src, dest] of CONTROLES) {
+    mkdirSync(dirname(join(cible, dest)), { recursive: true });
+    cpSync(join(RACINE, "kits", "controles", src), join(cible, dest));
+  }
+  return CONTROLES.map(([, dest]) => dest);
+}
+
 export type Options = { nom: string; id?: string; port?: string; couleur?: string; date?: string };
 
+/** Compatibilité : ancien nom. */
 export function creerSiteStatique(cible: string, o: Options): string[] {
+  return creerProjet("site-statique", cible, o);
+}
+
+export function creerProjet(kitNom: Kit, cible: string, o: Options): string[] {
   const id = o.id ?? versId(o.nom);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) throw new Error(`identifiant invalide : ${id} (kebab-case attendu)`);
   if (existsSync(join(cible, "package.json"))) throw new Error(`${cible} contient déjà un package.json : le kit sert aux nouveaux projets`);
@@ -124,7 +152,7 @@ export function creerSiteStatique(cible: string, o: Options): string[] {
   const config = join(cible, ".github/ISSUE_TEMPLATE/config.yml");
   if (existsSync(config)) writeFileSync(config, readFileSync(config, "utf8").replaceAll("Best-README-Template", id));
 
-  const kit = join(RACINE, "kits", "site-statique");
+  const kit = join(RACINE, "kits", kitNom);
   for (const src of fichiers(kit)) {
     const rel = relative(kit, src);
     const dest = join(cible, rel);
@@ -134,6 +162,7 @@ export function creerSiteStatique(cible: string, o: Options): string[] {
     else cpSync(src, dest);
     ecrits.push(rel);
   }
+  ecrits.push(...copierControles(cible));
   // Icône propre au projet, à la place de celle du kit
   writeFileSync(join(cible, "public", "icon.svg"), icone(o.nom, valeurs.COULEUR));
   return ecrits;
@@ -158,14 +187,16 @@ function option(args: string[], nom: string): string | undefined {
 
 function main(args: string[]) {
   const [commande, a, b] = args;
-  if (commande === "site-statique" && a) {
+  if (KITS.includes(commande as Kit) && a) {
     const nom = option(args, "nom");
     if (!nom) throw new Error('--nom "Nom du projet" est obligatoire');
-    creerSiteStatique(a, { nom, id: option(args, "id"), port: option(args, "port"), couleur: option(args, "couleur") });
+    creerProjet(commande as Kit, a, { nom, id: option(args, "id"), port: option(args, "port"), couleur: option(args, "couleur") });
     console.log(`Projet créé dans ${a}. Ensuite :
   cd ${a}
-  npm install            # crée package-lock.json (la CI en a besoin)
-  npm run lint && npm test && npm run build
+  git init               # si le dossier n'est pas déjà un clone : lefthook installe ses hooks dans .git
+  npm install            # crée package-lock.json (la CI en a besoin) et installe les hooks git
+  npm run lint && npm test && npm run build${commande === "site-statique" ? "" : "\n  cp .env.example .env.local   # puis remplir (Supabase) ; le site démarre aussi sans"}
+  npx playwright install chromium && npm run verifier-site   # une fois par PC, puis avant chaque PR qui touche les pages
   Remplir les [crochets] de CLAUDE.md, docs/projet.md et docs/plan.md, puis commiter sur une branche et ouvrir la PR.
   Ajouter la ligne du projet au registre de LOUDEVIA/docs/README.md (petite PR séparée).`);
   } else if (commande === "icone" && a && b) {
@@ -177,7 +208,7 @@ function main(args: string[]) {
     if (doubles.length) process.exit(1);
     console.log("Chaque logiciel a sa propre icône.");
   } else {
-    console.error(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 7).join("\n"));
+    console.error(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 8).join("\n"));
     process.exit(2);
   }
 }

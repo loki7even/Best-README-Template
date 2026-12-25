@@ -1,0 +1,26 @@
+# Privé par défaut : retirer X-Robots-Tag seulement quand Lounes demande la mise en public
+Header set X-Robots-Tag "noindex, nofollow"
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+Options -MultiViews -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# /contact -> /contact/ (chaque page pré-rendue est un dossier avec index.html)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+
+# Tout sous /admin/ est servi par la coquille de l'administration
+RewriteRule ^admin/.+ /admin/index.html [L]
+
+ErrorDocument 404 /404.html
+
+<FilesMatch "\.(js|css|svg|woff2|png|webp|avif)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.html$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>

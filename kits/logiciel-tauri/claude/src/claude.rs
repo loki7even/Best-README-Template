@@ -9,6 +9,8 @@ use anthropic::types::messages::{
 };
 use serde::{Deserialize, Serialize};
 
+// modeles-claude: source unique (contrôlé par scripts/verifier-pieges.ts)
+
 /// Le plus petit modèle suffisant d'abord (règle du projet) ; Sonnet ou Opus seulement si la qualité l'exige.
 pub const MODELE_PAR_DEFAUT: &str = "claude-haiku-5-5";
 

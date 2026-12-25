@@ -15,7 +15,9 @@
 | `src/lib/router.ts` | Routes par ancre : marche dans n'importe quel dossier et en fichier unique |
 | `src/lib/store.ts` | État partagé gardé dans le navigateur (`useStore`, `actions`) |
 | `src/index.css` | Thème Tailwind 4 (`@theme`) et styles maison, toujours dans une couche |
-| `scripts/verifier-pieges.ts` | Contrôle des pièges connus, lancé par `npm run lint` |
+| `scripts/verifier-pieges.ts` | Contrôle des pièges connus (secrets, clés exposées, workflows, CSS…), lancé par `npm run lint` |
+| `e2e/`, `playwright.config.ts`, `verifier-site.json` | Suite verifier-site (Playwright, en local seulement) |
+| `lefthook.yml` | Hooks git installés par `npm install` : pièges avant chaque commit, lint, tests et build avant chaque push |
 | `scripts/fichier-unique.ts` | `dist/__ID__.html`, tout en un fichier |
 
 React 19, Vite 8, TypeScript, Tailwind 4, Zod 4, Vitest. Site statique, aucun serveur ni clé secrète, marche hors ligne. Node 22.18 ou plus (scripts en TypeScript lancés par Node). Détail : [docs/architecture.md](docs/architecture.md).
@@ -29,6 +31,7 @@ npm run lint           # TypeScript + contrôle des pièges connus
 npm test               # Vitest
 npm run build          # dist/ (statique, base relative), lance aussi lint
 npm run build:fichier  # dist/__ID__.html : s'ouvre d'un double-clic
+npm run verifier-site  # Playwright local : chaque route (verifier-site.json), noindex, h1, liens, console, captures
 deployer               # mise en ligne depuis le PC (outil du dépôt LOUDEVIA), voir docs/mise-en-ligne.md
 ```
 
@@ -45,7 +48,7 @@ deployer               # mise en ligne depuis le PC (outil du dépôt LOUDEVIA),
 
 ## Erreurs et économie de contexte
 
-- Avant de déboguer, lire [docs/erreurs-connues.md](docs/erreurs-connues.md) (skill `debogage-methodique` : cause avant correctif, arrêt après trois échecs). Dès qu'une erreur est corrigée, y ajouter une ligne (symptôme, cause, correctif) dans le même commit ; si elle peut toucher d'autres projets, la signaler pour `docs/lecons-projets.md` de Best-README-Template, et si un contrôle peut l'attraper, l'ajouter à `scripts/verifier-pieges.ts` du kit.
+- Avant de déboguer, lire [docs/erreurs-connues.md](docs/erreurs-connues.md) (skill `debogage-methodique` : cause avant correctif, arrêt après trois échecs). Dès qu'une erreur est corrigée, y ajouter une ligne (symptôme, cause, correctif) dans le même commit ; si elle peut toucher d'autres projets, la signaler pour `docs/lecons-projets.md` de Best-README-Template, et si un contrôle peut l'attraper, l'ajouter à `kits/controles/verifier-pieges.ts` de Best-README-Template.
 - Avant de dire « fini » ou d'ouvrir une PR : skill `verification-avant-livraison` (vérifications lancées en local, résultat cité). Relecture : `/code-review` suit [REVIEW.md](REVIEW.md).
 - Skill propre au projet : `.claude/skills/<nom>/SKILL.md` (versionnée, donc chargée aussi en session cloud). `/ship` et `/steward` suivent [.claude/skills/steward/SKILL.md](.claude/skills/steward/SKILL.md).
 - Gros chantier (plusieurs fichiers ou sessions) : skill `plan-de-chantier`, plan versionné dans `docs/plans/`.

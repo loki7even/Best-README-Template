@@ -1,0 +1,6 @@
+{
+  "routes": ["/", "/#/a-propos"],
+  "publiques": [],
+  "sansJavaScript": false,
+  "consoleIgnoree": []
+}

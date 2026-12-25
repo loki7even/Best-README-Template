@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: __COULEUR__;
+}
+
+/* Styles maison toujours dans une couche : hors couche, ils écraseraient les utilitaires (contrôlé) */
+@layer base {
+  html {
+    background: #0b1020;
+    color: #e5e7eb;
+    overflow-x: clip;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

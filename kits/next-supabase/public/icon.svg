@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" data-kit-modele="1">
+  <!-- Icône du kit : remplacée par creer-projet.ts ; npm run lint la refuse si elle reste -->
+  <rect width="512" height="512" rx="112" fill="#26304f"/>
+  <text x="256" y="256" dy="0.35em" text-anchor="middle" font-family="system-ui, sans-serif" font-size="200" font-weight="800" fill="#94a3b8">KIT</text>
+</svg>

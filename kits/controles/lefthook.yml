@@ -1,0 +1,23 @@
+# Hooks git du projet (lefthook) : contrôles sans IA avant chaque commit et chaque push, zéro minute Actions.
+# Source : Best-README-Template/kits/controles/lefthook.yml. Installés par `npm install` (paquet lefthook en devDependency),
+# relus à chaque hook : modifier ce fichier ne demande pas de réinstaller.
+# Exceptionnellement, pour passer outre (à dire dans la PR) : LEFTHOOK=0 git push
+# La CI pose CI=true : npm ci n'y installe pas les hooks.
+
+pre-commit:
+  jobs:
+    # Pièges connus sur les seuls fichiers indexés (secrets, clés exposées, workflows, CSS…), en moins d'une seconde
+    - name: pieges
+      run: node scripts/verifier-pieges.ts --fichiers {staged_files}
+      skip: [merge, rebase]
+
+pre-push:
+  # S'arrête au premier échec : inutile de construire si le lint échoue
+  piped: true
+  jobs:
+    - name: lint
+      run: npm run lint
+    - name: tests
+      run: npm test --if-present
+    - name: build
+      run: npm run build --if-present

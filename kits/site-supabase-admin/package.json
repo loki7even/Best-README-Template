@@ -1,0 +1,34 @@
+{
+  "name": "__ID__",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run lint && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerendu.ts",
+    "preview": "node e2e/servir.ts dist __PORT__",
+    "lint": "tsc --noEmit && node scripts/verifier-pieges.ts",
+    "test": "vitest run",
+    "verifier-site": "playwright test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "lefthook": "^2.3.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
