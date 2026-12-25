@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [S
 
 ## [Non publié]
 
+### Modifié (25 décembre 2026, contrôles sur un dépôt à plusieurs projets)
+- `verifier-pieges` essayé sur LOUDEVIA : `push` limité aux branches de travail (`branches-ignore: [main]`) et job Windows/macOS gardé par `if: github.event_name == 'workflow_dispatch'` acceptés ; variables du système (`APPDATA`, `COMPUTERNAME`…) acceptées ; `.env` suivi volontairement accepté avec `pieges-ignorer: secret-commite` en tête ; modèles Claude : une constante par projet (dossier à manifeste, Edge Functions ensemble) et par langage.
+
 ### Ajouté (24 décembre 2026, contrôles sans IA)
 - `kits/controles/verifier-pieges.ts` : contrôle partagé par tous les kits, sans dépendance ; aux cinq règles du kit site-statique s'ajoutent secret commité, clé serveur exposée (`VITE_`, `NEXT_PUBLIC_`, code client), workflow qui consomme le quota (push, schedule, `timeout-minutes`, Windows/macOS), variable absente de `.env.example`, modèle Claude en dur ou retiré, page Next.js sans `noindex`. Messages « cause, puis correctif » écrits pour un agent, exceptions `pieges-ignorer`, réglages `pieges.config.json`, 28 tests `node --test`.
 - `kits/controles/lefthook.yml` : pièges avant chaque commit, lint, tests et build avant chaque push ; installation sous Windows documentée.
