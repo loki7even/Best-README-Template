@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      - name: Tests du contrôle partagé (kits/controles)
+        run: node --test "kits/controles/tests/*.test.ts"
       - name: Créer un projet d'essai
         run: node kits/creer-projet.ts site-statique "$RUNNER_TEMP/essai" --nom "Projet essai"
       - name: Installer, vérifier, construire
