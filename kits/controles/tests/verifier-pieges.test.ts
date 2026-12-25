@@ -103,6 +103,7 @@ describe("secret commité", () => {
   it("refuse .env et les clés suivis par git, accepte .env.example", () => {
     for (const f of [".env", ".env.local", "app/.env.production", "android/app/release.keystore", "certs/server.pem"]) assert.equal(fichierSecret(f).length, 1, f);
     for (const f of [".env.example", "src/env.ts", "docs/env.md"]) assert.deepEqual(fichierSecret(f), [], f);
+    assert.deepEqual(fichierSecret("app/.env", "# Valeurs publiques par conception\n# pieges-ignorer: secret-commite URL et clé publishable\nVITE_A=1"), []);
   });
 });
 
@@ -163,6 +164,13 @@ jobs:
     assert.equal(workflowActions("a.yml", matrice).length, 1);
   });
 
+  it("accepte push sur les branches de travail (branches-ignore: main) et un job Windows gardé par if", () => {
+    assert.deepEqual(workflowActions("a.yml", bon.replace("  pull_request:\n", "  push:\n    branches-ignore: [main, \"dependabot/**\"]\n    paths: [\"a.mjs\"]\n")), []);
+    assert.equal(workflowActions("a.yml", bon.replace("  pull_request:\n", "  push:\n    branches-ignore: [\"dependabot/**\"]\n")).length, 1);
+    const garde = bon.replace("    runs-on: ubuntu-latest\n", "    if: github.event_name == 'workflow_dispatch'\n    runs-on: windows-latest\n");
+    assert.deepEqual(workflowActions("a.yml", garde), []);
+  });
+
   it("respecte pieges-ignorer", () => {
     const push = bon.replace("  pull_request:\n", "  push: # pieges-ignorer: workflow-actions accord de Lounes\n    branches: [main]\n");
     assert.deepEqual(workflowActions("a.yml", push), []);
@@ -194,6 +202,16 @@ describe("modèles Claude", () => {
       { fichier: "src/a.ts", source: `call("${m("sonnet-5-6")}")` },
     ];
     assert.deepEqual(modelesClaude(deux).map((p) => p.fichier), ["src/a.ts"]);
+  });
+  it("un projet et un langage = une constante (dépôt à plusieurs logiciels)", () => {
+    const groupe = (f: string) => f.split("/")[0]!;
+    const fichiers = [
+      { fichier: "atelier/src/ai.rs", source: `const M: &str = "${m("haiku-5-5")}";` },
+      { fichier: "formateur/src/ia.rs", source: `const M: &str = "${m("opus-5-6")}";` },
+      { fichier: "formateur/src/modele.ts", source: `export const M = "${m("opus-5-6")}";` },
+    ];
+    assert.deepEqual(modelesClaude(fichiers, groupe), []);
+    assert.equal(modelesClaude([...fichiers, { fichier: "formateur/src/autre.ts", source: `"${m("opus-5-6")}"` }], groupe).length, 2);
   });
   it("modèle retiré ou déprécié : refusé même dans la constante", () => {
     assert.equal(modelesClaude([{ fichier: "a.ts", source: `"${m("3-5-sonnet-20241022")}"` }]).length, 1);
@@ -237,6 +255,7 @@ describe("projet complet", () => {
       "app/.env.example": "APP_KEY=\n",
       "app/src/a.ts": "process.env.APP_KEY; process.env.RACINE;",
       "outil/b.ts": "process.env.RACINE;",
+      "logiciel/src/os.rs": 'std::env::var("APPDATA"); std::env::var("COMPUTERNAME");',
     });
     const p = verifier(d);
     assert.deepEqual(p.map((q) => [q.fichier, q.message.split(" ")[0]]), [["app/src/a.ts", "RACINE"]]);

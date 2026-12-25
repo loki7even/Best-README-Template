@@ -286,8 +286,10 @@ export function secretsCommites(fichier: string, texte: string): Probleme[] {
 }
 
 /** Fichier qui ne doit jamais être suivi par git, quel que soit son contenu. */
-export function fichierSecret(fichier: string): Probleme[] {
+export function fichierSecret(fichier: string, texte = ""): Probleme[] {
   const nom = basename(fichier);
+  // .env suivi volontairement (valeurs publiques par conception, LOUDEVIA) : pieges-ignorer en tête de fichier
+  if (/pieges-ignorer\s*:\s*secret-commite/.test(texte.split("\n").slice(0, 5).join("\n"))) return [];
   const env = /^\.env(\..+)?$/.test(nom) && !/^\.env\.(example|sample|template)$/.test(nom);
   const cle = /\.(pem|p12|pfx|jks|keystore)$/i.test(nom) || /^id_(rsa|ed25519|ecdsa)$/.test(nom) || /^service-account.*\.json$/i.test(nom);
   if (!env && !cle) return [];
@@ -411,8 +413,10 @@ export function workflowActions(fichier: string, yaml: string): Probleme[] {
     const texte = push.bloc.map((l) => l.texte).join("\n");
     const aBranches = /(^|\n)branches(-ignore)?\s*:/.test(texte);
     const tagsSeuls = /(^|\n)tags\s*:/.test(texte) && !aBranches;
-    const principale = /\b(main|master)\b|["']?\*\*?["']?/.test(texte.split(/\n(?=tags|paths)/)[0] ?? "");
-    if (!tagsSeuls && (!aBranches || /branches-ignore/.test(texte) || principale)) {
+    // branches-ignore qui exclut main : le workflow ne tourne jamais à la fusion (captures sur branche de travail, LOUDEVIA)
+    const ignore = /(^|\n)branches-ignore\s*:/.test(texte);
+    const principale = ignore ? !/\b(main|master)\b/.test(texte) : /\b(main|master)\b|["']?\*\*?["']?/.test(texte.split(/\n(?=tags|paths)/)[0] ?? "");
+    if (!tagsSeuls && (!aBranches || principale)) {
       signaler(
         push.n,
         "Déclencheur push sur main (ou sur toutes les branches) : le workflow tourne à chaque fusion et consomme le quota de minutes partagé entre tous les dépôts privés, alors que la PR est déjà vérifiée. Correctif : pull_request pour les contrôles, workflow_dispatch pour publier (tout déploiement à la demande, docs/quota-github-actions.md). Exception voulue : # pieges-ignorer: workflow-actions raison.",
@@ -439,8 +443,10 @@ export function workflowActions(fichier: string, yaml: string): Probleme[] {
         signaler(n, `Job « ${c.cle} » sans timeout-minutes : un job bloqué tourne jusqu'à 6 heures et peut vider le quota de minutes partagé. Correctif : ajouter timeout-minutes: 10 (ou la durée normale du job plus une marge) au niveau du job.`);
       }
       const texteJob = job.map((l) => l.texte).join("\n");
-      if (/\b(windows|macos)-(latest|\d[\w.-]*)/i.test(texteJob) && !surDemandeSeulement) {
-        signaler(n, `Job « ${c.cle} » sur Windows ou macOS hors lancement à la demande : ces minutes comptent double (Windows) ou dix fois (macOS) ; ce sont elles qui ont épuisé le quota de LOUDEVIA. Correctif : ne garder que workflow_dispatch comme déclencheur de ce workflow, ou construire sur le PC.`);
+      // Job gardé par `if: github.event_name == 'workflow_dispatch'` : lancé à la demande seulement
+      const siDemande = clesDirectes(job).some((k) => k.cle === "if" && /workflow_dispatch/.test(k.valeur));
+      if (/\b(windows|macos)-(latest|\d[\w.-]*)/i.test(texteJob) && !surDemandeSeulement && !siDemande) {
+        signaler(n, `Job « ${c.cle} » sur Windows ou macOS hors lancement à la demande : ces minutes comptent double (Windows) ou dix fois (macOS) ; ce sont elles qui ont épuisé le quota de LOUDEVIA. Correctif : ne garder que workflow_dispatch comme déclencheur de ce workflow, ou garder le job par if: github.event_name == 'workflow_dispatch', ou construire sur le PC.`);
       }
     }
   }
@@ -451,7 +457,12 @@ export function workflowActions(fichier: string, yaml: string): Probleme[] {
 // Variables d'environnement
 // ---------------------------------------------------------------------------------------------
 
-const ENV_TOUJOURS_LA = new Set(["MODE", "DEV", "PROD", "SSR", "BASE_URL", "NODE_ENV", "CI", "HOME", "PATH", "TZ", "PWD", "TMPDIR", "NEXT_RUNTIME", "PORT"]);
+const ENV_TOUJOURS_LA = new Set([
+  ...["MODE", "DEV", "PROD", "SSR", "BASE_URL", "NODE_ENV", "CI", "NEXT_RUNTIME", "PORT"],
+  // Variables du système (Windows, macOS, Linux), lues par les logiciels de bureau
+  ...["HOME", "PATH", "TZ", "PWD", "TMPDIR", "TEMP", "TMP", "SHELL", "LANG", "USER", "USERNAME", "HOSTNAME", "COMPUTERNAME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "SYSTEMROOT", "WINDIR"],
+  ...["XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"],
+]);
 // Variables d'outils (CI, hooks, verifier-site), pas de réglage du projet
 const ENV_PREFIXES_FOURNIS = /^(GITHUB_|RUNNER_|VERCEL_|npm_|LEFTHOOK|PLAYWRIGHT_|TAURI_|EAS_|EXPO_OS|VERIFIER_SITE_|CHROMIUM_PATH$)/;
 // Variables injectées par Supabase dans les Edge Functions
@@ -533,7 +544,17 @@ const PRAGMA_SOURCE = /(\/\/|\/\*|#|<!--)[!/*]?\s*modeles-claude\s*:\s*source un
  * Nom de modèle Claude écrit en dur à plusieurs endroits (un changement de modèle en oublie un),
  * ou modèle retiré (l'appel échoue). La constante unique porte le commentaire `modeles-claude: source unique`.
  */
-export function modelesClaude(fichiersCode: { fichier: string; source: string }[]): Probleme[] {
+export function modelesClaude(fichiersCode: { fichier: string; source: string }[], groupeDe: (fichier: string) => string = () => ""): Probleme[] {
+  // Un dépôt à plusieurs projets (ou deux langages) a une constante par projet et par langage
+  const groupes = new Map<string, { fichier: string; source: string }[]>();
+  for (const f of fichiersCode) {
+    const g = `${groupeDe(f.fichier)}|${/\.rs$/.test(f.fichier) ? "rust" : "js"}`;
+    groupes.set(g, [...(groupes.get(g) ?? []), f]);
+  }
+  return [...groupes.values()].flatMap((g) => modelesClaudeGroupe(g));
+}
+
+function modelesClaudeGroupe(fichiersCode: { fichier: string; source: string }[]): Probleme[] {
   const occurrences: { fichier: string; ligne: number; id: string; source: string }[] = [];
   const sources = new Set<string>();
   for (const { fichier, source } of fichiersCode) {
@@ -624,8 +645,8 @@ export function verifier(root: string, reglages: Reglages = lireReglages(root)):
   const code: { fichier: string; source: string }[] = [];
 
   for (const f of fichiers) {
-    out.push(...fichierSecret(f));
     const texte = read(f);
+    out.push(...fichierSecret(f, texte));
     out.push(...secretsCommites(f, texte));
     const nom = basename(f);
     if (CODE.test(f) && TEST.test(f)) {
@@ -654,7 +675,15 @@ export function verifier(root: string, reglages: Reglages = lireReglages(root)):
     }
   };
   out.push(...envAbsentes(code, plusProche, reglages.envIgnorees));
-  out.push(...modelesClaude(code));
+  // Projet d'un fichier : dossier parent le plus proche qui a un manifeste ; les Edge Functions forment un seul projet
+  const racinesProjets = new Set(fichiers.filter((f) => /(^|\/)(package\.json|Cargo\.toml|deno\.json|pyproject\.toml)$/.test(f)).map((f) => f.slice(0, f.lastIndexOf("/") + 1)));
+  const projetDe = (fichier: string) => {
+    const edge = /^(.*\/)?supabase\/functions\//.exec(fichier);
+    if (edge) return edge[0];
+    for (let d = fichier.slice(0, fichier.lastIndexOf("/") + 1); d !== ""; d = d.slice(0, d.slice(0, -1).lastIndexOf("/") + 1)) if (racinesProjets.has(d)) return d;
+    return "";
+  };
+  out.push(...modelesClaude(code, projetDe));
 
   const coupees = new Set(reglages.desactiver ?? []);
   return out.filter((p) => !p.regle || !coupees.has(p.regle));

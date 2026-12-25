@@ -33,6 +33,8 @@ Seuls les fichiers suivis par git (et les nouveaux non ignorés) sont lus : un `
 ## Exceptions et réglages
 
 - Exception ponctuelle, avec sa raison, sur la ligne ou juste au-dessus : `// pieges-ignorer: workflow-actions accord de Lounes du 24/12/2026` (`#` dans un YAML). Les marqueurs historiques restent valables : `/* hors-couche: … */`, `/* fond-body: … */`, `<!-- public-demande: date -->`.
+- `.env` suivi volontairement (valeurs publiques par conception) : `# pieges-ignorer: secret-commite raison` dans ses cinq premières lignes ; son contenu reste contrôlé.
+- Dépôt à plusieurs projets : chaque fichier suit le `.env.example` le plus proche, et la constante des modèles Claude est comptée par projet (dossier qui a un `package.json`, `Cargo.toml`, `deno.json` ou `pyproject.toml` ; toutes les Edge Functions ensemble) et par langage.
 - Constante unique des modèles Claude : le fichier qui la porte contient le commentaire `modeles-claude: source unique`.
 - Réglages du projet, dans `pieges.config.json` à la racine (facultatif) :
 
